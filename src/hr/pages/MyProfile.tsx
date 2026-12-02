@@ -2,6 +2,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { BadgeWall } from '@/hr/components/BadgeWall';
 import { NewYearGoal } from '@/hr/components/NewYearGoal';
+import { GeoClockWidget } from '@/hr/components/GeoClockWidget';
 import { useMyProfile, useEmployees, usePayrollRecords, useLoans, useLoanPayments, useLeaveRequests, useCreateLeaveRequest } from '@/hr/hooks/useSupabaseData';
 import { useAttendance } from '@/hr/hooks/useAttendanceData';
 import { countWorkingDays } from '@/hr/lib/dateHelpers';
@@ -183,6 +184,12 @@ ${Number(p.loan_deduction) > 0 ? `<div class="row deduction"><span>Loan</span><s
           <Lock className="h-4 w-4" /> Change Password
         </Button>
       </div>
+
+      {myEmployee && (
+        <div className="mb-6">
+          <GeoClockWidget />
+        </div>
+      )}
 
       {!myEmployee && (
         <div className="mb-6 p-4 bg-warning/10 border border-warning/20 rounded-lg flex items-center gap-3">

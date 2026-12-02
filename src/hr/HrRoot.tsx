@@ -22,6 +22,7 @@ import Messages from '@/hr/pages/Messages';
 import SecretSanta from '@/hr/pages/SecretSanta';
 import NotFound from '@/hr/pages/NotFound';
 import RosterManagement from '@/hr/pages/RosterManagement';
+import GeoAttendance from '@/hr/pages/GeoAttendance';
 import BiometricDevices from '@/hr/pages/BiometricDevices';
 import ShiftManagement from '@/hr/pages/ShiftManagement';
 
@@ -74,6 +75,7 @@ function HrProtectedContent() {
         <Route path="profile" element={<MyProfile />} />
         <Route path="secret-santa" element={<HrRoleGuard roles={['gm','hr','hod','staff']}><SecretSanta /></HrRoleGuard>} />
         <Route path="roster" element={<RosterManagement />} />
+        <Route path="geo-attendance" element={<HrRoleGuard roles={['gm','hr']}><GeoAttendance /></HrRoleGuard>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </HrAppLayout>
