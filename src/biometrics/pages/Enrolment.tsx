@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useEmployees, useUpdateEmployee } from '@/hr/hooks/useSupabaseData';
 import { useBiometricDevices } from '@/hr/hooks/useBiometricData';
 import { Search, Fingerprint, CheckCircle2, XCircle, Edit2 } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
+import { Shimmer } from '@/biometrics/components/bioMotion';
 
 export default function BioEnrolment() {
   const { data: employees = [], isLoading } = useEmployees();
@@ -48,7 +49,15 @@ export default function BioEnrolment() {
     finally { setSaving(false); }
   };
 
-  if (isLoading) return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="space-y-6">
+      <Shimmer className="h-8 w-64" />
+      <Shimmer className="h-4 w-96" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[0, 1, 2, 3, 4, 5].map(i => <Shimmer key={i} className="h-20" />)}
+      </div>
+    </div>
+  );
 
   return (
     <div>
@@ -70,7 +79,7 @@ export default function BioEnrolment() {
       <div className="flex gap-3 mb-6 flex-wrap">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search employees…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+          <Input placeholder="Search employeesâ€¦" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select value={filterEnrolled} onValueChange={v => setFilterEnrolled(v as any)}>
           <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
@@ -101,13 +110,13 @@ export default function BioEnrolment() {
                     <p className="text-sm font-medium">{emp.first_name} {emp.last_name}</p>
                     <p className="text-xs text-muted-foreground">{emp.email}</p>
                   </td>
-                  <td className="px-4 py-3 text-sm">{(emp as any).hr_departments?.name || '—'}</td>
+                  <td className="px-4 py-3 text-sm">{(emp as any).hr_departments?.name || 'â€”'}</td>
                   <td className="px-4 py-3">
                     {isEnrolled ? (
                       <Badge variant="outline" className="font-mono text-xs gap-1">
                         <Fingerprint className="h-3 w-3" />{(emp as any).zk_uid}
                       </Badge>
-                    ) : <span className="text-xs text-muted-foreground">—</span>}
+                    ) : <span className="text-xs text-muted-foreground">â€”</span>}
                   </td>
                   <td className="px-4 py-3">
                     {isEnrolled
@@ -151,13 +160,13 @@ export default function BioEnrolment() {
             {devices.length > 0 && (
               <div className="bg-muted/40 rounded-lg p-3 text-xs text-muted-foreground">
                 <p className="font-medium text-foreground mb-1">How to find the UID</p>
-                <p>On the ZKTeco device, go to User Management → check the user list. The number next to the employee's name is their UID.</p>
+                <p>On the ZKTeco device, go to User Management â†’ check the user list. The number next to the employee's name is their UID.</p>
               </div>
             )}
           </div>
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setEditEmp(null)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save UID'}</Button>
+            <Button onClick={handleSave} disabled={saving}>{saving ? 'Savingâ€¦' : 'Save UID'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

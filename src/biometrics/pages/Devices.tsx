@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useBiometricDevices, useCreateBiometricDevice, useUpdateBiometricDevice, useDeleteBiometricDevice } from '@/hr/hooks/useBiometricData';
-import { Plus, Edit2, Trash2, Wifi, WifiOff, RefreshCw } from 'lucide-react';
+import { Plus, Edit2, Trash2, RefreshCw, Wifi } from 'lucide-react';
+import { LiveDot, Stagger, StaggerItem, Shimmer } from '@/biometrics/components/bioMotion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,7 +42,11 @@ export default function BioDevices() {
     finally { setSaving(false); }
   };
 
-  if (isLoading) return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {[0, 1, 2, 3, 4, 5].map(i => <Shimmer key={i} className="h-44" />)}
+    </div>
+  );
 
   return (
     <div>
@@ -52,44 +58,65 @@ export default function BioDevices() {
         <Button className="gap-2" onClick={openCreate}><Plus className="h-4 w-4" />Register Device</Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {devices.map(d => (
-          <div key={d.id} className="bg-card rounded-xl border p-5 shadow-sm">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-semibold">{d.name}</h3>
-                  <Badge variant={d.is_active ? 'default' : 'secondary'} className="text-xs">
-                    {d.is_active ? <><Wifi className="h-3 w-3 mr-1" />Active</> : <><WifiOff className="h-3 w-3 mr-1" />Inactive</>}
-                  </Badge>
+          <StaggerItem key={d.id}>
+            <motion.div
+              whileHover={{ y: -5, boxShadow: '0 12px 30px -8px hsl(168 84% 36% / 0.25)' }}
+              whileTap={{ scale: 0.99 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+              className="relative bg-card rounded-xl border p-5 shadow-sm overflow-hidden group"
+            >
+              <div
+                className={`absolute inset-x-0 top-0 h-1 transition-opacity ${d.is_active ? 'opacity-100' : 'opacity-30'}`}
+                style={{ background: d.is_active ? 'linear-gradient(90deg, hsl(168 84% 36%), hsl(152 66% 45%))' : 'hsl(var(--muted))' }}
+              />
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <LiveDot online={d.is_active} className="mr-0.5" />
+                    <h3 className="font-semibold">{d.name}</h3>
+                    <Badge variant={d.is_active ? 'default' : 'secondary'} className="text-xs">
+                      {d.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{d.site}</p>
                 </div>
-                <p className="text-sm text-muted-foreground">{d.site}</p>
+                <div className="flex gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                  <motion.button whileHover={{ scale: 1.2, color: 'hsl(var(--primary))' }} whileTap={{ scale: 0.85 }} onClick={() => openEdit(d)} className="text-muted-foreground hover:text-primary p-1"><Edit2 className="h-4 w-4" /></motion.button>
+                  <motion.button whileHover={{ scale: 1.2, color: 'hsl(var(--destructive))' }} whileTap={{ scale: 0.85 }} onClick={() => setDeleteTarget({ id: d.id, name: d.name })} className="text-muted-foreground hover:text-destructive p-1"><Trash2 className="h-4 w-4" /></motion.button>
+                </div>
               </div>
-              <div className="flex gap-1">
-                <button onClick={() => openEdit(d)} className="text-muted-foreground hover:text-primary p-1"><Edit2 className="h-4 w-4" /></button>
-                <button onClick={() => setDeleteTarget({ id: d.id, name: d.name })} className="text-muted-foreground hover:text-destructive p-1"><Trash2 className="h-4 w-4" /></button>
-              </div>
-            </div>
 
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">IP Address</span><span className="font-mono">{d.ip_address}:{d.port}</span></div>
-              {d.zk_serial && <div className="flex justify-between"><span className="text-muted-foreground">Serial</span><span className="font-mono text-xs">{d.zk_serial}</span></div>}
-              <div className="flex justify-between"><span className="text-muted-foreground">Last Sync</span>
-                <span className="flex items-center gap-1">
-                  <RefreshCw className="h-3 w-3 text-muted-foreground" />
-                  {d.last_sync ? formatDistanceToNow(new Date(d.last_sync), { addSuffix: true }) : 'Never'}
-                </span>
+              <div className="space-y-1.5 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">IP Address</span><span className="font-mono">{d.ip_address}:{d.port}</span></div>
+                {d.zk_serial && <div className="flex justify-between"><span className="text-muted-foreground">Serial</span><span className="font-mono text-xs">{d.zk_serial}</span></div>}
+                <div className="flex justify-between"><span className="text-muted-foreground">Last Sync</span>
+                  <span className="flex items-center gap-1">
+                    <motion.span
+                      animate={d.is_active ? { rotate: 360 } : {}}
+                      transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+                      className="inline-flex"
+                    >
+                      <RefreshCw className="h-3 w-3 text-muted-foreground" />
+                    </motion.span>
+                    {d.last_sync ? formatDistanceToNow(new Date(d.last_sync), { addSuffix: true }) : 'Never'}
+                  </span>
+                </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </StaggerItem>
         ))}
         {devices.length === 0 && (
-          <div className="col-span-3 text-center py-16 text-muted-foreground">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+            className="col-span-3 text-center py-16 text-muted-foreground"
+          >
             <Wifi className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p>No devices registered yet.</p>
-          </div>
+          </motion.div>
         )}
-      </div>
+      </Stagger>
 
       {/* Form dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>

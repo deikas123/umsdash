@@ -1,5 +1,5 @@
-/**
- * Biometrics → Missing Punches
+﻿/**
+ * Biometrics â†’ Missing Punches
  * Shows employees with no check-in or check-out for each working day.
  * HR can add manual punch entries for days when the device was offline
  * due to power cuts or other issues.
@@ -19,6 +19,7 @@ import { AlertTriangle, Plus, CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { format, eachDayOfInterval, subDays, isWeekend } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
+import { Shimmer } from '@/biometrics/components/bioMotion';
 
 type PunchLog = {
   employee_id: string;
@@ -92,7 +93,7 @@ export default function MissingPunches() {
   const [manualForm, setManualForm] = useState({
     employee_id: '', device_id: '', date: format(today, 'yyyy-MM-dd'),
     time: '08:00', punch_type: 'check_in' as 'check_in' | 'check_out',
-    notes: 'Manual entry — device offline',
+    notes: 'Manual entry â€” device offline',
   });
 
   const addManual = useMutation({
@@ -141,7 +142,7 @@ export default function MissingPunches() {
         <div>
           <h1 className="page-title">Missing Punches</h1>
           <p className="page-subtitle">
-            Employees with no check-in or check-out — usually caused by device being offline (power cut)
+            Employees with no check-in or check-out â€” usually caused by device being offline (power cut)
           </p>
         </div>
         {canEdit && (
@@ -162,13 +163,13 @@ export default function MissingPunches() {
           <Input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="w-40 mt-1" />
         </div>
         <div className="text-sm text-muted-foreground pb-1">
-          Checking {days.length} working days · {employees.length} employees
+          Checking {days.length} working days Â· {employees.length} employees
         </div>
       </div>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-muted-foreground py-8">
-          <Loader2 className="h-5 w-5 animate-spin" />Analysing punch logs…
+        <div className="space-y-3">
+          {[0, 1, 2, 3].map(i => <Shimmer key={i} className="h-14" />)}
         </div>
       ) : missing.length === 0 ? (
         <div className="flex flex-col items-center py-16 text-center gap-3">
@@ -254,7 +255,7 @@ export default function MissingPunches() {
               <Select value={manualForm.employee_id} onValueChange={v => setManualForm(f => ({ ...f, employee_id: v }))}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Select employee" /></SelectTrigger>
                 <SelectContent>
-                  {employees.map(e => <SelectItem key={e.id} value={e.id}>{e.first_name} {e.last_name} — {e.staff_number}</SelectItem>)}
+                  {employees.map(e => <SelectItem key={e.id} value={e.id}>{e.first_name} {e.last_name} â€” {e.staff_number}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -284,13 +285,13 @@ export default function MissingPunches() {
                 <SelectTrigger className="mt-1"><SelectValue placeholder="No device (manual)" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">No device</SelectItem>
-                  {devices.map(d => <SelectItem key={d.id} value={d.id}>{d.name} — {d.site}</SelectItem>)}
+                  {devices.map(d => <SelectItem key={d.id} value={d.id}>{d.name} â€” {d.site}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div>
               <Label className="text-xs">Reason / Notes</Label>
-              <Input value={manualForm.notes} onChange={e => setManualForm(f => ({ ...f, notes: e.target.value }))} placeholder="e.g. Device offline — power cut" className="mt-1" />
+              <Input value={manualForm.notes} onChange={e => setManualForm(f => ({ ...f, notes: e.target.value }))} placeholder="e.g. Device offline â€” power cut" className="mt-1" />
             </div>
           </div>
           <DialogFooter className="mt-4">
@@ -299,7 +300,7 @@ export default function MissingPunches() {
               onClick={() => addManual.mutate()}
               disabled={addManual.isPending || !manualForm.employee_id}
             >
-              {addManual.isPending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Adding…</> : 'Add Punch'}
+              {addManual.isPending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Addingâ€¦</> : 'Add Punch'}
             </Button>
           </DialogFooter>
         </DialogContent>

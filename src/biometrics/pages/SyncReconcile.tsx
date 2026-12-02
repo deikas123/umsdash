@@ -1,5 +1,5 @@
-/**
- * Biometrics → Sync & Reconcile
+﻿/**
+ * Biometrics â†’ Sync & Reconcile
  * Shows unsynced punch logs and allows HR to convert them to hr_attendance records.
  */
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { RefreshCw, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useQueryClient } from '@tanstack/react-query';
+import { Shimmer } from '@/biometrics/components/bioMotion';
 
 export default function SyncReconcile() {
   const qc = useQueryClient();
@@ -26,7 +27,7 @@ export default function SyncReconcile() {
   const unsynced = logs.filter(l => !l.synced_to_attendance);
   const synced   = logs.filter(l =>  l.synced_to_attendance);
 
-  const devName = (id: string) => devices.find(d => d.id === id)?.name ?? '—';
+  const devName = (id: string) => devices.find(d => d.id === id)?.name ?? 'â€”';
   const empName = (id: string | null) => {
     if (!id) return null;
     const e = employees.find(x => x.id === id);
@@ -84,13 +85,20 @@ export default function SyncReconcile() {
     qc.invalidateQueries({ queryKey: ['attendance'] });
 
     if (failed === 0) {
-      toast({ title: `Sync complete — ${succeeded} records synced to attendance` });
+      toast({ title: `Sync complete â€” ${succeeded} records synced to attendance` });
     } else {
       toast({ title: `Sync finished`, description: `${succeeded} synced, ${failed} failed`, variant: 'destructive' });
     }
   };
 
-  if (isLoading) return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="space-y-6">
+      <Shimmer className="h-8 w-72" />
+      <Shimmer className="h-4 w-96" />
+      <Shimmer className="h-24" />
+      <Shimmer className="h-64" />
+    </div>
+  );
 
   return (
     <div>
@@ -104,7 +112,7 @@ export default function SyncReconcile() {
           disabled={syncing || unsynced.length === 0}
           className="gap-2"
         >
-          {syncing ? <><Loader2 className="h-4 w-4 animate-spin" />Syncing…</> : <><RefreshCw className="h-4 w-4" />Sync {unsynced.length} Records</>}
+          {syncing ? <><Loader2 className="h-4 w-4 animate-spin" />Syncingâ€¦</> : <><RefreshCw className="h-4 w-4" />Sync {unsynced.length} Records</>}
         </Button>
       </div>
 
@@ -125,7 +133,7 @@ export default function SyncReconcile() {
       {syncing && (
         <div className="bg-card rounded-xl border p-5 shadow-sm mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">Syncing to attendance records…</span>
+            <span className="text-sm font-medium">Syncing to attendance recordsâ€¦</span>
             <span className="text-sm font-bold">{progress}%</span>
           </div>
           <Progress value={progress} className="h-2" />

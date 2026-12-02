@@ -1,5 +1,5 @@
-/**
- * Biometrics → Shifts
+﻿/**
+ * Biometrics â†’ Shifts
  * View and edit the three shift definitions (DAY / EVE / NGT)
  * and assign default shifts to employees.
  */
@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
+import { Shimmer } from '@/biometrics/components/bioMotion';
 
 export default function BioShifts() {
   const { data: shifts = [], isLoading } = useShiftDefinitions();
@@ -57,7 +58,15 @@ export default function BioShifts() {
 
   const shiftColor = (name: string) => ({ DAY: 'bg-sky-100 text-sky-800', EVE: 'bg-orange-100 text-orange-800', NGT: 'bg-indigo-100 text-indigo-800' }[name] ?? 'bg-muted text-muted-foreground');
 
-  if (isLoading) return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="space-y-6">
+      <Shimmer className="h-8 w-64" />
+      <Shimmer className="h-4 w-96" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[0, 1, 2, 3, 4, 5].map(i => <Shimmer key={i} className="h-36" />)}
+      </div>
+    </div>
+  );
 
   return (
     <div>
@@ -110,7 +119,7 @@ export default function BioShifts() {
                       </td>
                       <td className="px-4 py-3">
                         <Select onValueChange={v => handleAssign(emp.id, v)}>
-                          <SelectTrigger className="h-8 w-32 text-xs"><SelectValue placeholder="Assign…" /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-32 text-xs"><SelectValue placeholder="Assignâ€¦" /></SelectTrigger>
                           <SelectContent>
                             {shifts.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                           </SelectContent>
@@ -128,7 +137,7 @@ export default function BioShifts() {
       {/* Edit shift dialog */}
       <Dialog open={!!editShift} onOpenChange={() => setEditShift(null)}>
         <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Edit Shift — {editShift?.name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit Shift â€” {editShift?.name}</DialogTitle></DialogHeader>
           <div className="space-y-3 mt-4">
             <div><Label className="text-xs">Shift Name</Label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></div>
             <div><Label className="text-xs">Start Time</Label><Input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} /></div>
@@ -138,7 +147,7 @@ export default function BioShifts() {
           </div>
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setEditShift(null)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+            <Button onClick={handleSave} disabled={saving}>{saving ? 'Savingâ€¦' : 'Save'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

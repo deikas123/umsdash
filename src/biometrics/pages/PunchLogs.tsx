@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useBiometricLogs, useBiometricDevices } from '@/hr/hooks/useBiometricData';
 import { useEmployees } from '@/hr/hooks/useSupabaseData';
 import { Search, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TypePill, Shimmer } from '@/biometrics/components/bioMotion';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 
@@ -35,7 +37,11 @@ export default function PunchLogs() {
 
   const unsynced = logs.filter(l => !l.synced_to_attendance).length;
 
-  if (isLoading) return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="space-y-3">
+      {[0, 1, 2, 3, 4, 5].map(i => <Shimmer key={i} className="h-12" />)}
+    </div>
+  );
 
   return (
     <div>
@@ -45,10 +51,16 @@ export default function PunchLogs() {
           <p className="page-subtitle">Raw biometric punch events from all devices · {logs.length} records · {unsynced} unsynced</p>
         </div>
         {unsynced > 0 && (
-          <div className="flex items-center gap-2 text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
-            <AlertTriangle className="h-4 w-4" />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex items-center gap-2 text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2"
+          >
+            <motion.span animate={{ rotate: [0, -12, 12, 0] }} transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 2.4 }}>
+              <AlertTriangle className="h-4 w-4" />
+            </motion.span>
             {unsynced} punches not yet synced to attendance — go to Sync & Reconcile
-          </div>
+          </motion.div>
         )}
       </div>
 
@@ -92,24 +104,32 @@ export default function PunchLogs() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map(log => (
-              <tr key={log.id} className="border-b last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-3 font-medium">{empName(log.employee_id) || <span className="text-muted-foreground italic">Unknown</span>}</td>
-                <td className="px-4 py-3 font-mono text-muted-foreground">{log.zk_uid}</td>
-                <td className="px-4 py-3">{devName(log.device_id)}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{format(new Date(log.punch_time), 'dd MMM yyyy HH:mm:ss')}</td>
-                <td className="px-4 py-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${log.punch_type === 'check_in' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
-                    {log.punch_type.replace('_', ' ')}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  {log.synced_to_attendance
-                    ? <CheckCircle2 className="h-4 w-4 text-success" />
-                    : <AlertTriangle className="h-4 w-4 text-orange-500" />}
-                </td>
-              </tr>
-            ))}
+            <AnimatePresence initial={false}>
+              {filtered.map((log, i) => (
+                <motion.tr
+                  key={log.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ delay: Math.min(i * 0.03, 0.4), duration: 0.25 }}
+                  className="border-b last:border-0 hover:bg-muted/30"
+                >
+                  <td className="px-4 py-3 font-medium">{empName(log.employee_id) || <span className="text-muted-foreground italic">Unknown</span>}</td>
+                  <td className="px-4 py-3 font-mono text-muted-foreground">{log.zk_uid}</td>
+                  <td className="px-4 py-3">{devName(log.device_id)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{format(new Date(log.punch_time), 'dd MMM yyyy HH:mm:ss')}</td>
+                  <td className="px-4 py-3"><TypePill type={log.punch_type} /></td>
+                  <td className="px-4 py-3">
+                    {log.synced_to_attendance
+                      ? <CheckCircle2 className="h-4 w-4 text-success" />
+                      : <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 2, repeat: Infinity }} className="inline-block">
+                          <AlertTriangle className="h-4 w-4 text-orange-500" />
+                        </motion.span>}
+                  </td>
+                </motion.tr>
+              ))}
+            </AnimatePresence>
           </tbody>
         </table>
         {filtered.length === 0 && <div className="text-center py-12 text-muted-foreground">No punch logs match your filters.</div>}
