@@ -197,3 +197,82 @@ export function useBiometricLogs(filters?: { date?: string; deviceId?: string })
     },
   });
 }
+
+// ============ ROSTER ENTRIES ============
+export type ShiftCode = 'DAY' | 'EVE' | 'NGT' | 'OFF' | 'LEAVE' | 'BREAK';
+
+export type DbRosterEntry = {
+  id: string;
+  employee_id: string;
+  work_date: string;
+  shift_code: ShiftCode;
+  shift_id: string | null;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export function useRosterEntries(year: number, month: number) {
+  const from = `${year}-${String(month).padStart(2,'0')}-01`;
+  const lastDay = new Date(year, month, 0).getDate();
+  const to   = `${year}-${String(month).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+  return useQuery({
+    queryKey: ['hr_roster_entries', year, month],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hr_roster_entries')
+        .select('*')
+        .gte('work_date', from)
+        .lte('work_date', to)
+        .order('work_date');
+      if (error) throw error;
+      return data as DbRosterEntry[];
+    },
+  });
+}
+
+export function useUpsertRosterEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (entry: { employee_id: string; work_date: string; shift_code: ShiftCode; notes?: string }) => {
+      const { data, error } = await supabase
+        .from('hr_roster_entries')
+        .upsert(entry, { onConflict: 'employee_id,work_date' })
+        .select()
+        .single();
+      if (error) throw error;
+      return data as DbRosterEntry;
+    },
+    onSuccess: (_d, vars) => {
+      const d = new Date(vars.work_date);
+      qc.invalidateQueries({ queryKey: ['hr_roster_entries', d.getFullYear(), d.getMonth() + 1] });
+    },
+  });
+}
+
+export function useDeleteRosterEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ employee_id, work_date }: { employee_id: string; work_date: string }) => {
+      const { error } = await supabase.from('hr_roster_entries').delete().eq('employee_id', employee_id).eq('work_date', work_date);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      const d = new Date(vars.work_date);
+      qc.invalidateQueries({ queryKey: ['hr_roster_entries', d.getFullYear(), d.getMonth() + 1] });
+    },
+  });
+}
+
+export function useBulkUpsertRoster() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (entries: { employee_id: string; work_date: string; shift_code: ShiftCode }[]) => {
+      if (entries.length === 0) return;
+      const { error } = await supabase.from('hr_roster_entries').upsert(entries, { onConflict: 'employee_id,work_date' });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['hr_roster_entries'] }),
+  });
+}

@@ -19,6 +19,7 @@ const navItems = [
   { path: '/hr/leave', icon: CalendarDays, label: 'Leave', roles: ['gm', 'hr', 'hod', 'staff'] },
   { path: '/hr/loans', icon: Wallet, label: 'Loans', roles: ['gm', 'hr', 'hod', 'staff'] },
   { path: '/hr/attendance', icon: ClipboardList, label: 'Attendance', roles: ['gm', 'hr', 'hod', 'staff'] },
+  { path: '/hr/roster', icon: CalendarDays, label: 'Roster', roles: ['gm', 'hr', 'hod'] },
   { path: '/hr/biometric-devices', icon: Fingerprint, label: 'Biometric Devices', roles: ['gm', 'hr'] },
   { path: '/hr/shifts', icon: CalendarClock, label: 'Shift Management', roles: ['gm', 'hr'] },
   { path: '/hr/overtime', icon: Clock, label: 'Overtime', roles: ['gm', 'hr', 'hod', 'staff'] },
