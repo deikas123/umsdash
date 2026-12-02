@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger, DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import {
-  FileText, Activity, LogOut, ShoppingBag, Users2, Terminal,
+  FileText, Activity, LogOut, ShoppingBag, Users2, Terminal, Fingerprint,
   ArrowRight, Bell, ChevronRight, Search,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -161,6 +161,17 @@ export default function AppLauncher() {
       gradient: 'from-sky-500 via-cyan-600 to-cyan-700',
       accent: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
       stat: 'IT management',
+      visible: !hideNonDocs,
+    },
+    {
+      id: 'biometrics',
+      title: 'Biometrics',
+      description: 'ZKTeco device management, punch logs, shift roster and attendance reconciliation.',
+      icon: Fingerprint,
+      href: '/biometrics',
+      gradient: 'from-teal-500 via-teal-600 to-emerald-700',
+      accent: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
+      stat: 'Access & attendance',
       visible: !hideNonDocs,
     },
     {
