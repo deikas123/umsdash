@@ -129,6 +129,165 @@ export type Database = {
           },
         ]
       }
+      biometric_devices: {
+        Row: {
+          created_at: string
+          id: string
+          ip_address: string
+          is_active: boolean
+          last_sync: string | null
+          name: string
+          port: number
+          site: string
+          updated_at: string
+          zk_serial: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_address: string
+          is_active?: boolean
+          last_sync?: string | null
+          name: string
+          port?: number
+          site: string
+          updated_at?: string
+          zk_serial?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_address?: string
+          is_active?: boolean
+          last_sync?: string | null
+          name?: string
+          port?: number
+          site?: string
+          updated_at?: string
+          zk_serial?: string | null
+        }
+        Relationships: []
+      }
+      biometric_logs: {
+        Row: {
+          created_at: string
+          device_id: string
+          employee_id: string | null
+          id: string
+          punch_time: string
+          punch_type: string
+          raw_data: Json | null
+          synced_to_attendance: boolean
+          zk_uid: number
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          employee_id?: string | null
+          id?: string
+          punch_time: string
+          punch_type?: string
+          raw_data?: Json | null
+          synced_to_attendance?: boolean
+          zk_uid: number
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          employee_id?: string | null
+          id?: string
+          punch_time?: string
+          punch_type?: string
+          raw_data?: Json | null
+          synced_to_attendance?: boolean
+          zk_uid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_biometric_logs_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "biometric_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_biometric_logs_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_shifts: {
+        Row: {
+          created_at: string
+          effective_from: string
+          employee_id: string
+          id: string
+          shift_id: string
+        }
+        Insert: {
+          created_at?: string
+          effective_from?: string
+          employee_id: string
+          id?: string
+          shift_id: string
+        }
+        Update: {
+          created_at?: string
+          effective_from?: string
+          employee_id?: string
+          id?: string
+          shift_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_shifts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_employee_shifts_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shift_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_definitions: {
+        Row: {
+          created_at: string
+          crosses_midnight: boolean
+          end_time: string
+          grace_minutes: number
+          id: string
+          name: string
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          crosses_midnight?: boolean
+          end_time: string
+          grace_minutes?: number
+          id?: string
+          name: string
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          crosses_midnight?: boolean
+          end_time?: string
+          grace_minutes?: number
+          id?: string
+          name?: string
+          start_time?: string
+        }
+        Relationships: []
+      }
       checklist_templates: {
         Row: {
           created_at: string
@@ -340,6 +499,7 @@ export type Database = {
           transport_allowance: number
           updated_at: string
           used_leave_days: number
+          zk_uid: number | null
         }
         Insert: {
           account_number?: string
@@ -369,6 +529,7 @@ export type Database = {
           transport_allowance?: number
           updated_at?: string
           used_leave_days?: number
+          zk_uid?: number | null
         }
         Update: {
           account_number?: string
@@ -398,6 +559,7 @@ export type Database = {
           transport_allowance?: number
           updated_at?: string
           used_leave_days?: number
+          zk_uid?: number | null
         }
         Relationships: [
           {
