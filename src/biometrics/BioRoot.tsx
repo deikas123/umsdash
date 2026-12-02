@@ -6,6 +6,7 @@ import Dashboard     from '@/biometrics/pages/Dashboard';
 import Devices       from '@/biometrics/pages/Devices';
 import Enrolment     from '@/biometrics/pages/Enrolment';
 import PunchLogs     from '@/biometrics/pages/PunchLogs';
+import MissingPunches from '@/biometrics/pages/MissingPunches';
 import SyncReconcile from '@/biometrics/pages/SyncReconcile';
 import Shifts        from '@/biometrics/pages/Shifts';
 import Reports       from '@/biometrics/pages/Reports';
@@ -40,6 +41,7 @@ function BioContent() {
         <Route path="devices"    element={<Devices />} />
         <Route path="enrolment"  element={<Enrolment />} />
         <Route path="logs"       element={<PunchLogs />} />
+        <Route path="missing"    element={<MissingPunches />} />
         <Route path="sync"       element={<SyncReconcile />} />
         <Route path="shifts"     element={<Shifts />} />
         <Route path="reports"    element={<Reports />} />

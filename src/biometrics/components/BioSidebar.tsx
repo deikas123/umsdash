@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Fingerprint, Clock, Users, CalendarDays,
   RefreshCw, FileBarChart, Settings, ArrowLeft, ChevronLeft, ChevronRight, LogOut,
+  AlertTriangle,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,9 +23,10 @@ const sections = [
   {
     label: 'ATTENDANCE',
     items: [
-      { path: '/biometrics/logs',     icon: Clock,        label: 'Punch Logs' },
-      { path: '/biometrics/sync',     icon: RefreshCw,    label: 'Sync & Reconcile' },
-      { path: '/biometrics/shifts',   icon: CalendarDays, label: 'Shifts' },
+      { path: '/biometrics/logs',    icon: Clock,        label: 'Punch Logs' },
+      { path: '/biometrics/missing', icon: AlertTriangle, label: 'Missing Punches' },
+      { path: '/biometrics/sync',    icon: RefreshCw,    label: 'Sync & Reconcile' },
+      { path: '/biometrics/shifts',  icon: CalendarDays, label: 'Shifts' },
     ],
   },
   {
