@@ -1,7 +1,7 @@
 ﻿import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, DollarSign, CalendarDays, Building2,
-  FileText, Settings, ChevronLeft, ChevronRight, LogOut, Wallet, Shield, ClipboardList, UserCircle, Contact, Clock, Megaphone, ListChecks, MessageSquare, ClipboardCheck, Lightbulb, ArrowLeft, Gift,
+  FileText, Settings, ChevronLeft, ChevronRight, LogOut, Wallet, Shield, ClipboardList, UserCircle, Contact, Clock, Megaphone, ListChecks, MessageSquare, ClipboardCheck, Lightbulb, ArrowLeft, Gift, Fingerprint, CalendarClock,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -19,6 +19,8 @@ const navItems = [
   { path: '/hr/leave', icon: CalendarDays, label: 'Leave', roles: ['gm', 'hr', 'hod', 'staff'] },
   { path: '/hr/loans', icon: Wallet, label: 'Loans', roles: ['gm', 'hr', 'hod', 'staff'] },
   { path: '/hr/attendance', icon: ClipboardList, label: 'Attendance', roles: ['gm', 'hr', 'hod', 'staff'] },
+  { path: '/hr/biometric-devices', icon: Fingerprint, label: 'Biometric Devices', roles: ['gm', 'hr'] },
+  { path: '/hr/shifts', icon: CalendarClock, label: 'Shift Management', roles: ['gm', 'hr'] },
   { path: '/hr/overtime', icon: Clock, label: 'Overtime', roles: ['gm', 'hr', 'hod', 'staff'] },
   { path: '/hr/checklists', icon: ListChecks, label: 'Checklists', roles: ['gm', 'hr', 'hod'] },
   { path: '/hr/announcements', icon: Megaphone, label: 'Announcements', roles: ['gm', 'hr', 'hod', 'staff'] },

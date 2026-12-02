@@ -21,6 +21,8 @@ import Surveys from '@/hr/pages/Surveys';
 import Messages from '@/hr/pages/Messages';
 import SecretSanta from '@/hr/pages/SecretSanta';
 import NotFound from '@/hr/pages/NotFound';
+import BiometricDevices from '@/hr/pages/BiometricDevices';
+import ShiftManagement from '@/hr/pages/ShiftManagement';
 
 const SUPER_ADMIN_EMAIL = 'amsterntechhub@gmail.com';
 
@@ -59,6 +61,8 @@ function HrProtectedContent() {
         <Route path="loans" element={<Loans />} />
         <Route path="roles" element={<RoleManagement />} />
         <Route path="attendance" element={<Attendance />} />
+        <Route path="biometric-devices" element={<HrRoleGuard roles={['gm','hr']}><BiometricDevices /></HrRoleGuard>} />
+        <Route path="shifts" element={<HrRoleGuard roles={['gm','hr']}><ShiftManagement /></HrRoleGuard>} />
         <Route path="overtime" element={<Overtime />} />
         <Route path="announcements" element={<Announcements />} />
         <Route path="checklists" element={<HrRoleGuard roles={['gm','hr','hod']}><Checklists /></HrRoleGuard>} />

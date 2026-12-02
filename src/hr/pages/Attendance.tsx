@@ -2,12 +2,14 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useEmployees } from '@/hr/hooks/useSupabaseData';
 import { useAttendance, useCreateAttendance, useUpdateAttendance } from '@/hr/hooks/useAttendanceData';
+import { useBiometricLogs } from '@/hr/hooks/useBiometricData';
 import { ClipboardList, Plus, Edit2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import BulkAttendance from '@/hr/components/BulkAttendance';
 
@@ -34,6 +36,7 @@ export default function Attendance() {
 
   const { data: employees = [] } = useEmployees();
   const { data: attendance = [], isLoading } = useAttendance(selectedDate);
+  const { data: biometricLogs = [], isLoading: logsLoading } = useBiometricLogs({ date: selectedDate });
   const createAttendance = useCreateAttendance();
   const updateAttendance = useUpdateAttendance();
 
@@ -129,51 +132,109 @@ export default function Attendance() {
         ))}
       </div>
 
-      {/* Table */}
-      {isLoading ? (
-        <div className="text-center py-10 text-muted-foreground">Loading...</div>
-      ) : (
-        <div className="bg-card rounded-xl border shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="text-left p-3 font-medium text-muted-foreground">Employee</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Clock In</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Clock Out</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Status</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Notes</th>
-                {canManage && <th className="text-left p-3 font-medium text-muted-foreground">Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {attendance.length === 0 ? (
-                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No attendance records for this date</td></tr>
-              ) : attendance.map(record => (
-                <tr key={record.id} className="hover:bg-muted/30">
-                  <td className="p-3 font-medium">
-                    {record.employees ? `${record.employees.first_name} ${record.employees.last_name}` : '—'}
-                  </td>
-                  <td className="p-3">{record.clock_in || '—'}</td>
-                  <td className="p-3">{record.clock_out || '—'}</td>
-                  <td className="p-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[record.status as AttendanceStatus] || ''}`}>
-                      {statusLabels[record.status as AttendanceStatus] || record.status}
-                    </span>
-                  </td>
-                  <td className="p-3 text-muted-foreground">{record.notes || '—'}</td>
-                  {canManage && (
-                    <td className="p-3">
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(record)}>
-                        <Edit2 className="h-3 w-3" />
-                      </Button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* Tables */}
+      <Tabs defaultValue="manual">
+        <TabsList>
+          <TabsTrigger value="manual">Manual Records</TabsTrigger>
+          <TabsTrigger value="biometric">Biometric Logs</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="manual">
+          {isLoading ? (
+            <div className="text-center py-10 text-muted-foreground">Loading...</div>
+          ) : (
+            <div className="bg-card rounded-xl border shadow-sm overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50">
+                  <tr>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Employee</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Clock In</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Clock Out</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Status</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Notes</th>
+                    {canManage && <th className="text-left p-3 font-medium text-muted-foreground">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {attendance.length === 0 ? (
+                    <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No attendance records for this date</td></tr>
+                  ) : attendance.map(record => (
+                    <tr key={record.id} className="hover:bg-muted/30">
+                      <td className="p-3 font-medium">
+                        {record.employees ? `${record.employees.first_name} ${record.employees.last_name}` : '—'}
+                      </td>
+                      <td className="p-3">{record.clock_in || '—'}</td>
+                      <td className="p-3">{record.clock_out || '—'}</td>
+                      <td className="p-3">
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[record.status as AttendanceStatus] || ''}`}>
+                          {statusLabels[record.status as AttendanceStatus] || record.status}
+                        </span>
+                        {record.notes === 'biometric' && (
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-info/10 text-info border border-info/30" title="Written by biometric sync">B</span>
+                        )}
+                      </td>
+                      <td className="p-3 text-muted-foreground">{record.notes === 'biometric' ? '—' : (record.notes || '—')}</td>
+                      {canManage && (
+                        <td className="p-3">
+                          <Button variant="ghost" size="sm" onClick={() => openEdit(record)}>
+                            <Edit2 className="h-3 w-3" />
+                          </Button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="biometric">
+          {logsLoading ? (
+            <div className="text-center py-10 text-muted-foreground">Loading...</div>
+          ) : (
+            <div className="bg-card rounded-xl border shadow-sm overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50">
+                  <tr>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Time</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Employee</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Device</th>
+                    <th className="text-left p-3 font-medium text-muted-foreground">Type</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {biometricLogs.length === 0 ? (
+                    <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No biometric logs for this date</td></tr>
+                  ) : biometricLogs.map(log => {
+                    const punchDate = new Date(log.punch_time);
+                    const timeStr = punchDate.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', hour12: false });
+                    const emp = log.hr_employees;
+                    const device = log.hr_biometric_devices;
+                    const isCheckIn = log.punch_type === 'check_in';
+                    return (
+                      <tr key={log.id} className="hover:bg-muted/30">
+                        <td className="p-3 font-mono text-sm">{timeStr}</td>
+                        <td className="p-3 font-medium">
+                          {emp ? `${emp.first_name} ${emp.last_name}` : <span className="text-muted-foreground">Unknown (UID {log.zk_uid})</span>}
+                        </td>
+                        <td className="p-3 text-muted-foreground">
+                          {device ? `${device.site} — ${device.name}` : '—'}
+                        </td>
+                        <td className="p-3">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${isCheckIn ? 'bg-success/10 text-success' : 'bg-info/10 text-info'}`}>
+                            {isCheckIn ? 'Check In' : 'Check Out'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
 
       {/* Bulk Dialog */}
       <Dialog open={showBulk} onOpenChange={setShowBulk}>

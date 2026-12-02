@@ -17,9 +17,17 @@ import { toast } from '@/hooks/use-toast';
 import PayslipPDF from '@/hr/components/PayslipPDF';
 import { useMonthlyAttendanceSummary } from '@/hr/hooks/useAttendanceSummary';
 import { useApprovedOvertimeForMonth } from '@/hr/hooks/useOvertime';
+import { useEmployeeCurrentShift } from '@/hr/hooks/useBiometricData';
 
 function formatCurrency(amount: number) {
   return `KES ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function EmployeeShiftName({ employeeId }: { employeeId: string }) {
+  const { data: currentShift } = useEmployeeCurrentShift(employeeId);
+  const shiftName = currentShift?.hr_shift_definitions?.name;
+  if (!shiftName) return null;
+  return <div>Shift: <span className="font-medium text-primary">{shiftName}</span></div>;
 }
 
 const months = [
@@ -262,9 +270,7 @@ export default function Payroll() {
   const updateExtra = (field: keyof Extras, value: number) => {
     if (!showExtras) return;
     setExtrasMap(prev => ({ ...prev, [showExtras]: { ...(prev[showExtras] || emptyExtras), [field]: value } }));
-  };
-
-  if (isLoading) {
+  };  if (isLoading) {
     return <div className="flex items-center justify-center py-12"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
   }
 
@@ -570,6 +576,7 @@ export default function Payroll() {
                       <div>OT Hours: <span className="font-medium text-primary">{s.overtime_hours.toFixed(1)}h</span></div>
                       <div>On Leave: <span className="font-medium">{s.leave_days}d</span></div>
                     </div>
+                    {showExtras && <EmployeeShiftName employeeId={showExtras} />}
                   </div>
                 );
               })()}
