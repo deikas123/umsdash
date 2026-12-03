@@ -1,9 +1,8 @@
 // src/components/festive/MidnightCountdown.tsx
 // Full-screen midnight countdown Dec 31 23:55 → Jan 1 00:08
-// Fireworks burst at midnight using canvas-confetti.
+// Confetti fireworks disabled by user request.
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import { isCountdownPeriod } from '@/lib/festiveCalendar';
 
 function getSecondsToMidnight(): number {
@@ -26,19 +25,7 @@ function formatCountdown(secs: number): string {
 }
 
 function launchFireworks() {
-  const duration = 8000;
-  const end = Date.now() + duration;
-  const colors = ['#FFD700','#C0C0C0','#FF0000','#00FF00','#0066FF','#FF6600'];
-
-  const frame = () => {
-    if (Date.now() > end) return;
-    confetti({ particleCount: 6, angle: 60,  spread: 55, origin: { x: 0 }, colors });
-    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors });
-    requestAnimationFrame(frame);
-  };
-  frame();
-  // Big burst at start
-  confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 }, colors });
+  // Confetti disabled by user request — countdown & greeting still show.
 }
 
 export function MidnightCountdown() {
