@@ -180,7 +180,7 @@ export type DbBiometricLog = Tables<'biometric_logs'> & {
   hr_employees?: { first_name: string; last_name: string; staff_number: string } | null;
 };
 
-export function useBiometricLogs(filters?: { date?: string; deviceId?: string }) {
+export function useBiometricLogs(filters?: { date?: string; deviceId?: string; dateFrom?: string; dateTo?: string; employeeId?: string; limit?: number }) {
   return useQuery({
     queryKey: ['biometric_logs', filters],
     queryFn: async () => {
@@ -188,9 +188,12 @@ export function useBiometricLogs(filters?: { date?: string; deviceId?: string })
         .from('hr_biometric_logs')
         .select('*, hr_biometric_devices(name,site), hr_employees(first_name,last_name,staff_number)')
         .order('punch_time', { ascending: false })
-        .limit(200);
+        .limit(filters?.limit ?? 200);
       if (filters?.date) query = query.eq('date::date' as any, filters.date);
       if (filters?.deviceId) query = query.eq('device_id', filters.deviceId);
+      if (filters?.dateFrom) query = query.gte('punch_time', `${filters.dateFrom}T00:00:00+03:00`);
+      if (filters?.dateTo) query = query.lte('punch_time', `${filters.dateTo}T23:59:59+03:00`);
+      if (filters?.employeeId) query = query.eq('employee_id', filters.employeeId);
       const { data, error } = await query;
       if (error) throw error;
       return data as DbBiometricLog[];
